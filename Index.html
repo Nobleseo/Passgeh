@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasgeh's Mobility — Uyo ↔ Abuja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green: #0B3D2E;
+    --green-deep: #072920;
+    --white: #FFFFFF;
+    --gold: #C9A227;
+    --ink: #16201C;
+    --mist: #F2F5F1;
+    --red: #B23A2E;
+    --line: rgba(11,61,46,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    background:var(--white);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Sora', sans-serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  img, svg{ display:block; max-width:100%; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    background:var(--green-deep);
+    color:var(--white);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.04em;
+    padding:9px 0;
+  }
+  .topbar .wrap{ display:flex; justify-content:space-between; align-items:center; }
+  .topbar .flag{ opacity:0.75; }
+
+  /* ===== HEADER ===== */
+  header{
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    padding:18px 0;
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(6px);
+    background:rgba(255,255,255,0.92);
+  }
+  header .wrap{ display:flex; justify-content:space-between; align-items:center; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--gold); font-family:'Sora'; font-weight:800; font-size:15px;
+  }
+  .brand-name{ font-family:'Sora'; font-weight:700; font-size:16.5px; color:var(--green-deep); }
+  .brand-name span{ color:var(--gold); }
+  .cta-btn{
+    background:var(--green);
+    color:var(--white);
+    padding:10px 20px;
+    border-radius:3px;
+    font-weight:600;
+    font-size:14px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:background 0.15s ease;
+  }
+  .cta-btn:hover{ background:var(--green-deep); }
+  .cta-btn svg{ width:16px; height:16px; }
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      radial-gradient(circle at 85% 15%, rgba(201,162,39,0.10), transparent 45%),
+      var(--green);
+    color:var(--white);
+    padding:72px 0 0 0;
+    overflow:hidden;
+    position:relative;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:40px;
+    align-items:end;
+  }
+  .hero-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--gold);
+  }
+  .hero h1{
+    font-size:clamp(34px, 5.4vw, 58px);
+    line-height:1.03;
+    color:var(--white);
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--gold);
+  }
+  .hero p.lede{
+    font-size:16.5px;
+    color:rgba(255,255,255,0.78);
+    max-width:440px;
+    margin-top:18px;
+  }
+  .hero-actions{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--gold);
+    color:var(--green-deep);
+    padding:14px 26px;
+    border-radius:3px;
+    font-weight:700;
+    font-size:14.5px;
+    display:inline-flex; align-items:center; gap:9px;
+  }
+  .btn-ghost{
+    border:1px solid rgba(255,255,255,0.3);
+    color:var(--white);
+    padding:14px 26px;
+    border-radius:3px;
+    font-weight:600;
+    font-size:14.5px;
+  }
+
+  /* Route card in hero */
+  .route-card{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:6px;
+    padding:26px;
+    margin-bottom:8px;
+  }
+  .route-node{ display:flex; align-items:center; gap:12px; font-family:'Sora'; font-weight:700; font-size:19px; }
+  .route-dot{ width:9px; height:9px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+  .route-node.origin .route-dot{ background:var(--white); }
+  .route-connector{
+    width:1px; height:30px; background:repeating-linear-gradient(to bottom, var(--gold) 0 4px, transparent 4px 8px);
+    margin-left:4px;
+  }
+  .route-note{
+    font-size:13px; color:rgba(255,255,255,0.6); margin-top:14px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  .hero-car-strip{
+    height:56px;
+    background:var(--green-deep);
+    margin-top:56px;
+    display:flex; align-items:center; overflow:hidden;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .marquee{
+    display:flex; gap:48px; white-space:nowrap;
+    animation:scroll 26s linear infinite;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    color:rgba(255,255,255,0.5);
+    text-transform:uppercase;
+  }
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  @media (prefers-reduced-motion: reduce){ .marquee{ animation:none; } }
+
+  /* ===== TRUST STRIP ===== */
+  .trust{
+    padding:44px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .trust-grid{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:10px;
+    text-align:center;
+  }
+  .trust-item{ padding:8px; }
+  .trust-icon{
+    width:38px; height:38px; margin:0 auto 12px;
+    color:var(--green);
+  }
+  .trust-item .label{
+    font-size:13px; font-weight:600; color:var(--green-deep);
+  }
+
+  /* ===== ROUTE SPINE (signature element) ===== */
+  .spine-section{
+    background:var(--mist);
+    padding:80px 0 90px;
+  }
+  .section-head{ margin-bottom:52px; max-width:560px; }
+  .section-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--red); margin-bottom:10px; display:block;
+  }
+  .section-head h2{ font-size:clamp(26px,3.4vw,36px); color:var(--green-deep); }
+
+  .spine{
+    position:relative;
+    padding-left:8px;
+  }
+  .spine-line{
+    position:absolute; left:19px; top:10px; bottom:10px; width:2px;
+    background:var(--line);
+  }
+  .spine-line-fill{
+    position:absolute; left:19px; top:10px; width:2px; height:100%;
+    background:var(--green);
+  }
+  .spine-stop{
+    position:relative;
+    display:grid;
+    grid-template-columns:40px 1fr;
+    gap:22px;
+    padding-bottom:44px;
+  }
+  .spine-stop:last-child{ padding-bottom:0; }
+  .spine-marker{
+    width:40px; height:40px; border-radius:50%;
+    background:var(--white);
+    border:2px solid var(--green);
+    display:flex; align-items:center; justify-content:center;
+    z-index:2;
+  }
+  .spine-marker.origin{ background:var(--green); }
+  .spine-marker .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); }
+  .spine-marker.origin .dot{ background:var(--white); }
+  .spine-content{ padding-top:2px; }
+  .spine-day{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--red); font-weight:600; margin-bottom:4px;
+  }
+  .spine-content h3{ font-size:21px; color:var(--green-deep); margin-bottom:4px; }
+  .spine-content p{ font-size:14.5px; color:#5a655f; }
+
+  /* ===== VEHICLE ===== */
+  .vehicle{ padding:88px 0; }
+  .vehicle .wrap{
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .vehicle-visual{
+    background:var(--green);
+    border-radius:8px;
+    aspect-ratio:4/3.2;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .vehicle-visual svg{ width:78%; }
+  .vehicle-tag{
+    position:absolute; bottom:18px; left:18px;
+    background:var(--white);
+    color:var(--green-deep);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:7px 12px;
+    border-radius:3px;
+    font-weight:600;
+  }
+  .vehicle-list{ list-style:none; margin-top:26px; }
+  .vehicle-list li{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 0;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+  }
+  .vehicle-list li:first-child{ padding-top:0; }
+  .check{ width:18px; height:18px; color:var(--green); flex-shrink:0; }
+
+  /* ===== HOW TO BOOK ===== */
+  .book{
+    background:var(--green-deep);
+    color:var(--white);
+    padding:88px 0;
+  }
+  .book .section-head h2{ color:var(--white); }
+  .book .section-tag{ color:var(--gold); }
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:0;
+    position:relative;
+  }
+  .steps::before{
+    content:'';
+    position:absolute; top:23px; left:10%; right:10%; height:1px;
+    background:rgba(255,255,255,0.15);
+  }
+  .step{ text-align:center; padding:0 8px; position:relative; }
+  .step-num{
+    width:46px; height:46px; border-radius:50%;
+    background:var(--gold);
+    color:var(--green-deep);
+    font-family:'Sora'; font-weight:800; font-size:17px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 18px;
+    position:relative; z-index:1;
+  }
+  .step h4{ font-family:'Sora'; font-size:14.5px; margin-bottom:6px; }
+  .step p{ font-size:12.5px; color:rgba(255,255,255,0.55); }
+
+  /* ===== CTA / CONTACT ===== */
+  .final-cta{
+    background:var(--mist);
+    padding:80px 0;
+    text-align:center;
+  }
+  .final-cta h2{ font-size:clamp(26px,3.6vw,38px); color:var(--green-deep); max-width:560px; margin:0 auto 14px; }
+  .final-cta p{ color:#5a655f; max-width:440px; margin:0 auto 30px; font-size:15.5px; }
+  .whatsapp-number{
+    display:inline-flex; align-items:center; gap:12px;
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:16px 26px;
+    border-radius:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:19px; font-weight:600;
+    color:var(--green-deep);
+    margin-bottom:26px;
+  }
+
+  footer{
+    background:var(--green-deep);
+    color:rgba(255,255,255,0.5);
+    padding:30px 0;
+    font-size:13px;
+  }
+  footer .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  footer strong{ color:var(--white); }
+
+  /* Sticky mobile WA button */
+  .sticky-wa{
+    position:fixed; bottom:18px; right:18px; z-index:60;
+    background:#25D366; color:var(--white);
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+  }
+  .sticky-wa svg{ width:26px; height:26px; }
+
+  /* Focus visibility */
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  @media (max-width: 780px){
+    .hero .wrap{ grid-template-columns:1fr; }
+    .trust-grid{ grid-template-columns:repeat(3,1fr); }
+    .vehicle .wrap{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:repeat(2, 1fr); gap:28px 12px; }
+    .steps::before{ display:none; }
+    footer .wrap{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <span class="flag">🇳🇬 Nigerian-owned &amp; operated</span>
+    <span>Bookings open · Thu &amp; Fri weekly</span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div class="brand-name">PASGEH'S <span>MOBILITY</span></div>
+    </div>
+    <a class="cta-btn" href="#book" aria-label="Book on WhatsApp">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2z"/></svg>
+      Book now
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="hero-eyebrow">Uyo ↔ Abuja · Every week</div>
+      <h1>Travel smart,<br>travel <em>safe</em>.</h1>
+      <p class="lede">A comfortable, reliable ride between Uyo and Abuja — every single week. No more guessing which driver, which car, or which motor park.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#book">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2z"/></svg>
+          Book your seat
+        </a>
+        <a class="btn-ghost" href="#route">See travel days</a>
+      </div>
+    </div>
+
+    <div class="route-card">
+      <div class="route-node origin"><span class="route-dot"></span> UYO</div>
+      <div class="route-connector"></div>
+      <div class="route-node"><span class="route-dot"></span> ABUJA</div>
+      <div class="route-note">2008 TOYOTA SIENNA · 7–8 SEATER</div>
+    </div>
+  </div>
+
+  <div class="hero-car-strip">
+    <div class="marquee">
+      <span>SAFE JOURNEY</span><span>·</span><span>COMFORTABLE VEHICLE</span><span>·</span><span>PROFESSIONAL DRIVERS</span><span>·</span><span>AFFORDABLE FARES</span><span>·</span><span>EXCELLENT SERVICE</span><span>·</span>
+      <span>SAFE JOURNEY</span><span>·</span><span>COMFORTABLE VEHICLE</span><span>·</span><span>PROFESSIONAL DRIVERS</span><span>·</span><span>AFFORDABLE FARES</span><span>·</span><span>EXCELLENT SERVICE</span><span>·</span>
+    </div>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap">
+    <div class="trust-grid">
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5l8-3z"/></svg>
+        <div class="label">Safe Journey</div>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18v-6a4 4 0 014-4h8a4 4 0 014 4v6M2 18h20M6 18v2M18 18v2"/></svg>
+        <div class="label">Comfortable Vehicle</div>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+        <div class="label">Professional Drivers</div>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.6 12.5l-8-8a2 2 0 00-1.4-.6H5a2 2 0 00-2 2v6.2c0 .5.2 1 .6 1.4l8 8a2 2 0 002.8 0l6.2-6.2a2 2 0 000-2.8z"/><circle cx="8" cy="8" r="1.3"/></svg>
+        <div class="label">Affordable Fares</div>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <div class="label">Excellent Service</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="spine-section" id="route">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag">Weekly schedule</span>
+      <h2>One route, two fixed travel days.</h2>
+    </div>
+
+    <div class="spine">
+      <div class="spine-line"></div>
+      <div class="spine-line-fill" style="height:50%"></div>
+
+      <div class="spine-stop">
+        <div class="spine-marker origin"><span class="dot"></span></div>
+        <div class="spine-content">
+          <div class="spine-day">Thursday · Every week</div>
+          <h3>Abuja → Uyo</h3>
+          <p>Departs Abuja every Thursday. Confirm your seat by Wednesday evening to guarantee space.</p>
+        </div>
+      </div>
+
+      <div class="spine-stop">
+        <div class="spine-marker"><span class="dot"></span></div>
+        <div class="spine-content">
+          <div class="spine-day">Friday · Every week</div>
+          <h3>Uyo → Abuja</h3>
+          <p>Departs Uyo every Friday. Same comfortable Sienna, same trusted driver, on time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="vehicle" id="vehicle">
+  <div class="wrap">
+    <div class="vehicle-visual">
+      <svg viewBox="0 0 200 120" fill="none">
+        <rect x="10" y="60" width="180" height="6" fill="#C9A227" opacity="0.3"/>
+        <path d="M30 78c0-6 6-11 14-14l10-16c3-5 9-8 16-8h40c8 0 15 4 19 11l8 15c9 2 15 7 15 12v10a4 4 0 01-4 4h-6a12 12 0 01-24 0H74a12 12 0 01-24 0h-6a4 4 0 01-4-4v-10z" fill="#F2F5F1" opacity="0.92"/>
+        <circle cx="62" cy="82" r="10" fill="#072920"/>
+        <circle cx="138" cy="82" r="10" fill="#072920"/>
+        <circle cx="62" cy="82" r="4" fill="#C9A227"/>
+        <circle cx="138" cy="82" r="4" fill="#C9A227"/>
+        <path d="M62 40h44l10 18H56z" fill="#0B3D2E" opacity="0.15"/>
+      </svg>
+      <div class="vehicle-tag">2008 TOYOTA SIENNA</div>
+    </div>
+    <div>
+      <span class="section-tag">The vehicle</span>
+      <h2 style="font-size:clamp(24px,3vw,32px); color:var(--green-deep); margin-top:8px;">Roomy enough for the whole family, or a full row of colleagues.</h2>
+      <ul class="vehicle-list">
+        <li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Spacious 7–8 seater</li>
+        <li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Air conditioned throughout</li>
+        <li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Smooth &amp; comfortable ride</li>
+        <li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Well maintained, regularly serviced</li>
+        <li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Your comfort is our priority</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-tag">How to book</span>
+      <h2>Five steps, all on WhatsApp.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Send a message</h4>
+        <p>Reach us on WhatsApp to start</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Share your details</h4>
+        <p>Full name &amp; phone number</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>We confirm your seat</h4>
+        <p>Availability checked instantly</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Make payment</h4>
+        <p>Send proof of payment</p>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <h4>Get your details</h4>
+        <p>Pickup point &amp; time confirmed</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="wrap">
+    <h2>Ready to book your seat?</h2>
+    <p>Message us on WhatsApp — most bookings are confirmed in under 5 minutes.</p>
+    <div class="whatsapp-number">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2z"/></svg>
+      0904 777 4898
+    </div>
+    <br>
+    <a class="cta-btn" href="https://wa.me/2349047774898" style="display:inline-flex;">Chat on WhatsApp now</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><strong>Pasgeh's Mobility</strong> — Uyo ↔ Abuja, every week.</span>
+    <span>Demo site by Web Specialist · Not affiliated with Pasgeh's Mobility</span>
+  </div>
+</footer>
+
+<a class="sticky-wa" href="https://wa.me/2349047774898" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.5-.3zM12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2z"/></svg>
+</a>
+
+</body>
+</html>
